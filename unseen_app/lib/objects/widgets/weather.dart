@@ -1,5 +1,5 @@
 // a widget that slides in when the weather button is pushed
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WeatherWidget extends StatelessWidget {
   const WeatherWidget({super.key});

@@ -1,7 +1,9 @@
 //page for managing all devices
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DeviceManagerPage extends StatelessWidget {
+  const DeviceManagerPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

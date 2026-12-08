@@ -1,8 +1,31 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unseen_app/pages/device_manager.dart';
+
+const _buttonWidthFactor = 0.15;
+const _settingsButtonCount = 3;
+const _settingsGapFactor = 1 / 8;
+const _sand = Color(0xFFCDB499);
+const _sageLight = Color(0xFFB8C5B9);
+const _sage = Color(0xFF8AA494);
+const _teal = Color(0xFF78AAA1);
+const _palette = <Color>[_sand, _sageLight, _sage, _teal];
+
+double _buttonSize(BuildContext context) {
+  final screenSize = MediaQuery.sizeOf(context);
+  final settingsColumnFactor = _settingsButtonCount + 2 * _settingsGapFactor;
+  final availableHeight = screenSize.height - 64;
+
+  return math
+      .min(
+        screenSize.width * _buttonWidthFactor,
+        availableHeight / settingsColumnFactor,
+      )
+      .toDouble();
+}
 
 //
 class Moods extends StatelessWidget {
@@ -10,8 +33,8 @@ class Moods extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const gap = 32.0;
-    const leafSize = 192.0;
+    final leafSize = _buttonSize(context);
+    final gap = leafSize / 6;
 
     return Center(
       child: SizedBox(
@@ -20,31 +43,47 @@ class Moods extends StatelessWidget {
           children: [
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: leafSize,
-                  child: Mood(name: 'Happy', icon: Icons.face, direction: 0),
+                  child: const Mood(
+                    name: 'Happy',
+                    icon: Icons.face,
+                    direction: 0,
+                    color: _sand,
+                  ),
                 ),
-                const SizedBox(width: gap),
-                const SizedBox(
+                SizedBox(width: gap),
+                SizedBox(
                   width: leafSize,
-                  child: Mood(name: 'Sad', icon: Icons.face, direction: 1),
+                  child: const Mood(
+                    name: 'Sad',
+                    icon: Icons.face,
+                    direction: 1,
+                    color: _sageLight,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: gap),
+            SizedBox(height: gap),
             Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: leafSize,
-                  child: Mood(name: 'Angry', icon: Icons.face, direction: 1),
+                  child: const Mood(
+                    name: 'Angry',
+                    icon: Icons.face,
+                    direction: 1,
+                    color: _sage,
+                  ),
                 ),
-                const SizedBox(width: gap),
-                const SizedBox(
+                SizedBox(width: gap),
+                SizedBox(
                   width: leafSize,
-                  child: Mood(
+                  child: const Mood(
                     name: 'Surprised',
                     icon: Icons.face,
                     direction: 0,
+                    color: _teal,
                   ),
                 ),
               ],
@@ -61,11 +100,16 @@ class Settings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final buttonSize = _buttonSize(context);
+    final gap = buttonSize * _settingsGapFactor;
+
     return Column(
       children: [
         LeafButton(
           direction: 0,
           icon: Icons.settings,
+          size: buttonSize,
+          color: _sand,
           onPressed: () {
             Navigator.push(
               context,
@@ -73,18 +117,22 @@ class Settings extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: gap),
         LeafButton(
           direction: 1,
           icon: Icons.wb_cloudy,
+          size: buttonSize,
+          color: _sageLight,
           onPressed: () {
             print('Weather button pressed');
           },
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: gap),
         LeafButton(
           direction: 0,
           icon: Icons.person,
+          size: buttonSize,
+          color: _sage,
           onPressed: () {
             print('Profile button pressed');
           },
@@ -168,6 +216,7 @@ class Mood extends StatelessWidget {
 
   final String name; // The name of the mood
   final IconData icon; // The icon representing the mood
+  final Color color;
 
   final int direction;
 
@@ -175,6 +224,7 @@ class Mood extends StatelessWidget {
     super.key,
     required this.name,
     required this.icon /*required this.settings*/,
+    required this.color,
     required this.direction,
   });
 
@@ -183,9 +233,11 @@ class Mood extends StatelessWidget {
     return LeafToggle(
       direction: direction,
       icon: icon,
+      size: _buttonSize(context),
+      color: color,
       onPressed: () {
         // Define the action to be triggered when the mood is pressed
-        print('Mood ${name} activated');
+        print('Mood $name activated');
       },
     );
   }
@@ -205,24 +257,30 @@ class _LeafSliderState extends State<LeafSlider> {
 
   @override
   Widget build(BuildContext context) {
+    final sliderHeight = MediaQuery.sizeOf(context).height * 0.16;
+
     return SizedBox(
-      height: 128,
+      height: sliderHeight,
       child: Center(
         child: Row(
           children: [
-            Icon(Icons.light_mode_outlined, color: Colors.grey.shade700),
+            Icon(
+              Icons.light_mode_outlined,
+              color: _palette[3],
+              size: sliderHeight * 0.1875,
+            ),
             Expanded(
               child: SliderTheme(
                 data: SliderTheme.of(context).copyWith(
-                  trackHeight: 72,
+                  trackHeight: sliderHeight * 0.75,
                   trackShape: const _RectangularTrackShape(),
-                  thumbShape: const RoundSliderThumbShape(
-                    enabledThumbRadius: 16,
+                  thumbShape: RoundSliderThumbShape(
+                    enabledThumbRadius: sliderHeight * 0.125,
                   ),
                   overlayShape: SliderComponentShape.noOverlay,
-                  activeTrackColor: Colors.grey.shade700,
-                  inactiveTrackColor: Colors.grey.shade300,
-                  thumbColor: Colors.green.shade700,
+                  activeTrackColor: _palette[3],
+                  inactiveTrackColor: _palette[1],
+                  thumbColor: _palette[2],
                 ),
                 child: Slider(
                   value: _value,
@@ -266,12 +324,13 @@ class _RectangularTrackShape extends RoundedRectSliderTrackShape {
       isEnabled: isEnabled,
       isDiscrete: isDiscrete,
     );
+    final cornerRadius = trackRect.height / 2;
     final trackPaint = Paint()..color = sliderTheme.inactiveTrackColor!;
     final activePaint = Paint()..color = sliderTheme.activeTrackColor!;
 
     final trackRRect = BorderRadius.only(
-      topLeft: const Radius.circular(32),
-      bottomRight: const Radius.circular(32),
+      topLeft: Radius.circular(cornerRadius),
+      bottomRight: Radius.circular(cornerRadius),
     ).toRRect(trackRect);
     canvas.drawRRect(trackRRect, trackPaint);
     final activeRect = Rect.fromLTRB(
@@ -281,7 +340,8 @@ class _RectangularTrackShape extends RoundedRectSliderTrackShape {
       trackRect.bottom,
     );
     canvas.drawRRect(
-      BorderRadius.only(topLeft: const Radius.circular(32)).toRRect(activeRect),
+      BorderRadius.only(topLeft: Radius.circular(cornerRadius))
+          .toRRect(activeRect),
       activePaint,
     );
   }
@@ -292,6 +352,7 @@ class LeafToggle extends StatefulWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
   final double? size;
+  final Color color;
 
   const LeafToggle({
     super.key,
@@ -299,6 +360,7 @@ class LeafToggle extends StatefulWidget {
     this.icon,
     this.onPressed,
     this.size,
+    this.color = _sand,
   });
 
   @override
@@ -309,11 +371,13 @@ class LeafToggle extends StatefulWidget {
 class _LeafToggleState extends State<LeafToggle> {
   @override
   Widget build(BuildContext context) {
+    final size = widget.size ?? _buttonSize(context);
+    final cornerRadius = size / 6;
     final borderRadius = BorderRadius.only(
-      topLeft: Radius.circular(widget.direction == 1 ? 32 : 0),
-      bottomLeft: Radius.circular(widget.direction == 0 ? 32 : 0),
-      topRight: Radius.circular(widget.direction == 0 ? 32 : 0),
-      bottomRight: Radius.circular(widget.direction == 1 ? 32 : 0),
+      topLeft: Radius.circular(widget.direction == 1 ? cornerRadius : 0),
+      bottomLeft: Radius.circular(widget.direction == 0 ? cornerRadius : 0),
+      topRight: Radius.circular(widget.direction == 0 ? cornerRadius : 0),
+      bottomRight: Radius.circular(widget.direction == 1 ? cornerRadius : 0),
     );
 
     return Material(
@@ -322,13 +386,13 @@ class _LeafToggleState extends State<LeafToggle> {
         onTap: widget.onPressed,
         borderRadius: borderRadius,
         child: Ink(
-          width: widget.size ?? 192,
-          height: widget.size ?? 192,
+          width: size,
+          height: size,
           decoration: BoxDecoration(
-            color: Colors.grey,
+            color: widget.color,
             borderRadius: borderRadius,
           ),
-          child: widget.icon == null ? null : Icon(widget.icon),
+          child: widget.icon == null ? null : Icon(widget.icon, size: size / 8),
         ),
       ),
     );
@@ -341,21 +405,25 @@ class LeafButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
   final double? size;
+  final Color color;
   const LeafButton({
     super.key,
     required this.direction,
     this.icon,
     this.onPressed,
     this.size,
+    this.color = _sand,
   });
 
   @override
   Widget build(BuildContext context) {
+    final buttonSize = size ?? _buttonSize(context);
+    final cornerRadius = buttonSize / 6;
     final borderRadius = BorderRadius.only(
-      topLeft: Radius.circular(direction == 1 ? 32 : 0),
-      bottomLeft: Radius.circular(direction == 0 ? 32 : 0),
-      topRight: Radius.circular(direction == 0 ? 32 : 0),
-      bottomRight: Radius.circular(direction == 1 ? 32 : 0),
+      topLeft: Radius.circular(direction == 1 ? cornerRadius : 0),
+      bottomLeft: Radius.circular(direction == 0 ? cornerRadius : 0),
+      topRight: Radius.circular(direction == 0 ? cornerRadius : 0),
+      bottomRight: Radius.circular(direction == 1 ? cornerRadius : 0),
     );
 
     return Material(
@@ -364,13 +432,10 @@ class LeafButton extends StatelessWidget {
         onTap: onPressed,
         borderRadius: borderRadius,
         child: Ink(
-          width: size ?? 192,
-          height: size ?? 192,
-          decoration: BoxDecoration(
-            color: Colors.grey,
-            borderRadius: borderRadius,
-          ),
-          child: icon == null ? null : Icon(icon),
+          width: buttonSize,
+          height: buttonSize,
+          decoration: BoxDecoration(color: color, borderRadius: borderRadius),
+          child: icon == null ? null : Icon(icon, size: buttonSize / 8),
         ),
       ),
     );
@@ -390,7 +455,7 @@ class _BackgroundImageWidgetState extends State<BackgroundImageWidget> {
   bool _hasInteracted = false;
   Timer? _sleepTimer;
   // TIMER
-  static const duration = const Duration(seconds: 30);
+  static const duration = Duration(seconds: 30);
 
   void _wake() {
     _sleepTimer?.cancel();
